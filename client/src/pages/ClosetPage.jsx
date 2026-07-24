@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api/axios";
 import UploadItemForm from "../components/UploadItemForm";
 import useAuthStore from "../store/authStore";
+import { Link } from "react-router-dom";
 
 function ClosetPage() {
   const [items, setItems] = useState([]);
@@ -28,14 +29,19 @@ function ClosetPage() {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100 px-6 py-8 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-semibold">Your Closet</h1>
-          <p className="text-neutral-400 text-sm">Welcome, {user?.name}</p>
-        </div>
-        <button onClick={logout} className="text-sm underline text-neutral-400">
-          Log out
-        </button>
-      </div>
+  <div>
+    <h1 className="text-2xl font-semibold">Your Closet</h1>
+    <p className="text-neutral-400 text-sm">Welcome, {user?.name}</p>
+  </div>
+  <div className="flex items-center gap-4">
+    <Link to="/try-on" className="text-sm bg-neutral-100 text-neutral-950 px-3 py-1.5 rounded-lg font-medium">
+      Try It On
+    </Link>
+    <button onClick={logout} className="text-sm underline text-neutral-400">
+      Log out
+    </button>
+  </div>
+</div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="md:col-span-1">
