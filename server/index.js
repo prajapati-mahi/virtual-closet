@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 import authRoutes from "./routes/authRoutes.js";
+import closetRoutes from "./routes/closetRoutes.js";
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/closet", closetRoutes);
 
 // Health check route — confirms the server is alive
 app.get("/api/health", (req, res) => {
