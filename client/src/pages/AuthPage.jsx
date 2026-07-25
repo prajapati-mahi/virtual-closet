@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import useAuthStore from "../store/authStore";
+import { GoogleLogin } from "@react-oauth/google";
 
 function AuthPage() {
   const [mode, setMode] = useState("login"); // "login" | "signup"
@@ -82,6 +83,29 @@ function AuthPage() {
             {loading ? "Please wait..." : mode === "login" ? "Log in" : "Sign up"}
           </button>
         </form>
+
+        <div className="flex items-center gap-3 my-4">
+  <div className="flex-1 h-px bg-neutral-800" />
+  <span className="text-xs text-neutral-500">or</span>
+  <div className="flex-1 h-px bg-neutral-800" />
+</div>
+
+<GoogleLogin
+  onSuccess={async (credentialResponse) => {
+    try {
+      const { data } = await api.post("/auth/google", {
+        credential: credentialResponse.credential,
+      });
+      login(data);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Google sign-in failed");
+    }
+  }}
+  onError={() => setError("Google sign-in failed")}
+  theme="filled_black"
+  width="100%"
+/>
 
         <button
           onClick={() => setMode(mode === "login" ? "signup" : "login")}

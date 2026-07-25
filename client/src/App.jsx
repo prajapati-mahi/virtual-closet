@@ -7,8 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import CartPage from "./pages/CartPage";
 import WishlistPage from "./pages/WishlistPage";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
-
-// add inside <Routes>, alongside the existing ones:
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -46,6 +45,7 @@ function App() {
         <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
         <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
         <Route path="/order-confirmation/:id" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
       </Routes>
     </BrowserRouter>
