@@ -1,27 +1,42 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getPoseLandmarker } from "../lib/poseDetector";
 import { computeTopPlacement } from "../lib/overlayMath";
-import api from "../api/axios";
+import { estimateSize } from "../lib/sizeEstimator";
+import Navbar from "../components/Navbar";
+import useAuthStore from "../store/authStore";
+import HeightPrompt from "../components/HeightPrompt";
 
 function TryOnPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const product = location.state?.product;
+
   const [userPhoto, setUserPhoto] = useState(null);
-  const [closetItems, setClosetItems] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [status, setStatus] = useState("Upload your photo and pick an item");
+  const [status, setStatus] = useState("Upload a full-body photo to try this on");
+  const [sizeResult, setSizeResult] = useState(null);
+
+  const user = useAuthStore((s) => s.user);
+  const [heightCm, setHeightCm] = useState(user?.heightCm || null);
 
   const imgRef = useRef(null);
   const canvasRef = useRef(null);
   const landmarksRef = useRef(null);
 
+  // No product in state means someone navigated here directly (e.g. refreshed
+  // the page) — send them back to the catalog rather than showing a broken page.
   useEffect(() => {
-    api.get("/closet").then(({ data }) => setClosetItems(data.filter((i) => i.category === "top")));
-  }, []);
+    if (!product) {
+      navigate("/");
+    }
+  }, [product, navigate]);
 
   const handlePhoto = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setUserPhoto(URL.createObjectURL(file));
     landmarksRef.current = null;
+    setSizeResult(null);
   };
 
   const handlePhotoLoad = async () => {
@@ -30,19 +45,25 @@ function TryOnPage() {
     const result = landmarker.detect(imgRef.current);
 
     if (!result.landmarks?.length) {
-      setStatus("No person detected — try a clearer full-body photo");
+      setStatus("No person detected — try a clearer, front-facing full-body photo");
       return;
     }
 
     landmarksRef.current = result.landmarks[0];
-    setStatus("Body detected. Pick an item to try on.");
-    drawOverlay();
+    setStatus("Body detected");
+    await drawOverlay();
+
+    if (heightCm && product?.category === "top") {
+      const canvas = canvasRef.current;
+      const estimate = estimateSize(result.landmarks[0], canvas.width, canvas.height, heightCm);
+      setSizeResult(estimate);
+    }
   };
 
   const drawOverlay = async () => {
     const canvas = canvasRef.current;
     const img = imgRef.current;
-    if (!canvas || !img || !landmarksRef.current) return;
+    if (!canvas || !img || !landmarksRef.current || !product) return;
 
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
@@ -50,15 +71,14 @@ function TryOnPage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    if (!selectedItem) return;
-
     const placement = computeTopPlacement(landmarksRef.current, canvas.width, canvas.height);
 
     const garmentImg = new Image();
     garmentImg.crossOrigin = "anonymous";
-    garmentImg.src = selectedItem.imageUrl;
-    await new Promise((resolve) => {
+    garmentImg.src = product.imageUrl;
+    await new Promise((resolve, reject) => {
       garmentImg.onload = resolve;
+      garmentImg.onerror = reject;
     });
 
     ctx.globalAlpha = 0.92;
@@ -66,40 +86,37 @@ function TryOnPage() {
     ctx.globalAlpha = 1;
   };
 
-  useEffect(() => {
-    drawOverlay();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedItem]);
+  if (!product) return null; // redirecting via the effect above
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 px-6 py-8 flex flex-col items-center gap-4">
-      <h1 className="text-xl font-semibold">Try It On</h1>
-      <p className="text-neutral-400 text-sm">{status}</p>
+    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+      <Navbar />
+      <div className="px-6 py-8 max-w-3xl mx-auto flex flex-col items-center gap-4">
+        <h1 className="text-xl font-semibold">Try On: {product.name}</h1>
+        <p className="text-neutral-400 text-sm">{status}</p>
 
-      <input type="file" accept="image/*" onChange={handlePhoto} className="text-sm" />
+        {!heightCm && <HeightPrompt onSaved={(h) => setHeightCm(h)} />}
 
-      <div className="flex gap-6 flex-wrap justify-center">
-        <div>
+        <input type="file" accept="image/*" onChange={handlePhoto} className="text-sm" />
+
+        <div className="relative">
           {userPhoto && (
             <img ref={imgRef} src={userPhoto} onLoad={handlePhotoLoad} alt="you" className="hidden" />
           )}
-          <canvas ref={canvasRef} className="max-w-sm border border-neutral-800 rounded-lg" />
+          <canvas ref={canvasRef} className="max-w-md border border-neutral-800 rounded-lg" />
         </div>
 
-        <div className="flex flex-col gap-2 w-40">
-          <p className="text-xs text-neutral-500 uppercase tracking-wide">Your tops</p>
-          {closetItems.map((item) => (
-            <button
-              key={item._id}
-              onClick={() => setSelectedItem(item)}
-              className={`border rounded-lg overflow-hidden ${
-                selectedItem?._id === item._id ? "border-neutral-100" : "border-neutral-800"
-              }`}
-            >
-              <img src={item.imageUrl} alt={item.name} className="w-full h-20 object-cover" />
-            </button>
-          ))}
-        </div>
+        {sizeResult && !sizeResult.error && (
+          <div className="bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-center">
+            <p>Recommended Size: <span className="font-semibold">{sizeResult.recommendedSize}</span></p>
+            <p className="text-neutral-400">Confidence: {sizeResult.confidence}%</p>
+          </div>
+        )}
+        {sizeResult?.error && <p className="text-amber-400 text-sm">{sizeResult.error}</p>}
+
+        <p className="text-xs text-neutral-600 text-center max-w-sm">
+          This is a 2D preview positioned using your body landmarks — not a physics-based garment fit.
+        </p>
       </div>
     </div>
   );

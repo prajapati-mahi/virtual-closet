@@ -32,6 +32,25 @@ function ProductDetailPage() {
     setIsWishlisted(data.isWishlisted);
   };
 
+  const drawOverlay = async () => {
+  const canvas = canvasRef.current;
+  const img = imgRef.current;
+  if (!canvas || !img || !landmarksRef.current || !product) return;
+
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  if (product.category !== "top") {
+    setStatus("Try-on preview currently supports tops only — this is shown as reference");
+    return; // still shows the person's photo, just no overlay for now
+  }
+
+  // ...rest of the placement + drawing logic as above
+};
+
   if (!product) {
     return (
       <div className="min-h-screen bg-neutral-950 text-neutral-100">
