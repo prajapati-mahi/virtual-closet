@@ -24,6 +24,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/closet", closetRoutes);
 
 // Health check route — confirms the server is alive
 app.get("/api/health", (req, res) => {

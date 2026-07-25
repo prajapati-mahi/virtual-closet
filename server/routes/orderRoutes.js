@@ -2,6 +2,7 @@ import express from "express";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
 import { protect } from "../middleware/auth.js";
+import ClosetItem from "../models/ClosetItem.js";
 
 const router = express.Router();
 
@@ -28,6 +29,18 @@ router.post("/", protect, async (req, res) => {
 
     cart.items = [];
     await cart.save();
+
+    const closetEntries = cart.items.map((i) => ({
+  owner: req.user._id,
+  source: "purchase",
+  product: i.product._id,
+  name: i.product.name,
+  category: i.product.category,
+  color: i.product.color || "unknown",
+  imageUrl: i.product.imageUrl,
+  imagePublicId: i.product.imagePublicId,
+}));
+await ClosetItem.insertMany(closetEntries);
 
     res.status(201).json(order);
   } catch (err) {

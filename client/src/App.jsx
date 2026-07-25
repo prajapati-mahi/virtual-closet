@@ -8,6 +8,7 @@ import CartPage from "./pages/CartPage";
 import WishlistPage from "./pages/WishlistPage";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
 import ProfilePage from "./pages/ProfilePage";
+import MyClosetPage from "./pages/MyClosetPage";
 
 function App() {
   return (
@@ -46,7 +47,7 @@ function App() {
         <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
         <Route path="/order-confirmation/:id" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-
+        <Route path="/my-closet" element={<ProtectedRoute><MyClosetPage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );

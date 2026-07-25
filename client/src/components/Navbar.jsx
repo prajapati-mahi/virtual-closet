@@ -33,6 +33,7 @@ function Navbar() {
           <span className="text-neutral-500">{user?.name}</span>
           <button onClick={logout} className="hover:text-white">Log out</button>
           <Link to="/profile" className="hover:text-white">Profile</Link>
+          <Link to="/my-closet" className="hover:text-white">My Closet</Link>
         </div>
       </div>
     </nav>
