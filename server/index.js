@@ -5,6 +5,11 @@ import dotenv from "dotenv";
 
 import authRoutes from "./routes/authRoutes.js";
 import closetRoutes from "./routes/closetRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+
+import cartRoutes from "./routes/cartRoutes.js";
+import wishlistRoutes from "./routes/wishlistRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 
 dotenv.config();
 
@@ -15,6 +20,10 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/closet", closetRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/orders", orderRoutes);
 
 // Health check route — confirms the server is alive
 app.get("/api/health", (req, res) => {

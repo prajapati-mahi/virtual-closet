@@ -1,24 +1,52 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AuthPage from "./pages/AuthPage";
-import ClosetPage from "./pages/ClosetPage";
-import ProtectedRoute from "./components/ProtectedRoute";
-//import PoseTestPage from "./pages/PoseTestPage";
+import CatalogPage from "./pages/CatalogPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 import TryOnPage from "./pages/TryOnPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import CartPage from "./pages/CartPage";
+import WishlistPage from "./pages/WishlistPage";
+import OrderConfirmationPage from "./pages/OrderConfirmationPage";
+
+// add inside <Routes>, alongside the existing ones:
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/try-on" element={<ProtectedRoute> <TryOnPage /> </ProtectedRoute>}/>
+
         <Route
           path="/"
           element={
             <ProtectedRoute>
-              <ClosetPage />
+              <CatalogPage />
             </ProtectedRoute>
           }
-        />S
+        />
+
+        <Route
+          path="/products/:id"
+          element={
+            <ProtectedRoute>
+              <ProductDetailPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/try-on"
+          element={
+            <ProtectedRoute>
+              <TryOnPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+        <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
+        <Route path="/order-confirmation/:id" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
+
       </Routes>
     </BrowserRouter>
   );
