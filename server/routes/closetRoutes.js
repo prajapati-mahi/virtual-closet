@@ -8,6 +8,51 @@ import { uploadBufferToCloudinary } from "../utils/uploadBuffer.js";
 
 const router = express.Router();
 
+// GET /api/closet/analytics
+router.get("/analytics", protect, async (req, res) => {
+  try {
+    const items = await ClosetItem.find({ owner: req.user._id });
+    const totalItems = items.length;
+
+    const wornItems = items.filter((i) => i.wornCount > 0);
+    const utilizationPercent = totalItems > 0 ? Math.round((wornItems.length / totalItems) * 100) : 0;
+
+    const mostWorn = [...items].sort((a, b) => b.wornCount - a.wornCount).slice(0, 5);
+    const neverWorn = items.filter((i) => i.wornCount === 0);
+
+    const colorMap = {};
+    items.forEach((i) => {
+      colorMap[i.color] = (colorMap[i.color] || 0) + 1;
+    });
+    const colorDistribution = Object.entries(colorMap)
+      .map(([color, count]) => ({ color, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const costPerWearList = items
+      .filter((i) => i.price != null)
+      .map((i) => ({
+        id: i._id,
+        name: i.name,
+        price: i.price,
+        wornCount: i.wornCount,
+        costPerWear: Math.round((i.price / (i.wornCount || 1)) * 100) / 100,
+      }))
+      .sort((a, b) => b.costPerWear - a.costPerWear); // worst value-for-money first
+
+    res.json({
+      totalItems,
+      utilizationPercent,
+      mostWorn,
+      neverWornCount: neverWorn.length,
+      neverWornItems: neverWorn.slice(0, 10),
+      colorDistribution,
+      costPerWearList,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to compute analytics", error: err.message });
+  }
+});
+
 // GET /api/closet?category=&color=&season=&occasion=&favorite=true&sort=recentlyWorn
 router.get("/", protect, async (req, res) => {
   const { category, color, season, occasion, favorite, sort } = req.query;

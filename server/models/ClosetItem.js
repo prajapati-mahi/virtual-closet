@@ -19,6 +19,7 @@ const closetItemSchema = new mongoose.Schema(
     isFavorite: { type: Boolean, default: false },
     wornCount: { type: Number, default: 0 },
     lastWornAt: { type: Date, default: null },
+    price: { type: Number, default: null }, // set only for source: "purchase" — used for cost-per-wear
   },
   { timestamps: true }
 );

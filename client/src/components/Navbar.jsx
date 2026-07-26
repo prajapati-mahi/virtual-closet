@@ -42,6 +42,7 @@ function Navbar() {
           <Link to="/my-closet" className="hover:text-white">My Closet</Link>
           <Link to="/outfit-generator" className="hover:text-white">Outfits</Link>
           <Link to="/stylist" className="hover:text-white">Stylist</Link>
+          <Link to="/analytics" className="hover:text-white">Analytics</Link>
         </div>
       </div>
     </nav>

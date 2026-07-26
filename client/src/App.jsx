@@ -11,6 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 import MyClosetPage from "./pages/MyClosetPage";
 import OutfitGeneratorPage from "./pages/OutfitGeneratorPage";
 import StylistChatPage from "./pages/StylistChatPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
 
 function App() {
   return (
@@ -51,7 +52,8 @@ function App() {
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
         <Route path="/my-closet" element={<ProtectedRoute><MyClosetPage /></ProtectedRoute>} />
         <Route path="/outfit-generator" element={<ProtectedRoute><OutfitGeneratorPage /></ProtectedRoute>} />
-<Route path="/stylist" element={<ProtectedRoute><StylistChatPage /></ProtectedRoute>} />
+        <Route path="/stylist" element={<ProtectedRoute><StylistChatPage /></ProtectedRoute>} />
+        <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );
