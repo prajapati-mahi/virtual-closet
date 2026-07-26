@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
+import useWeatherStore from "../store/weatherStore";
+
 
 const OCCASIONS = ["", "casual", "formal", "party", "work", "gym", "travel"];
 const SEASONS = ["", "spring", "summer", "fall", "winter"];
@@ -13,20 +15,28 @@ function OutfitGeneratorPage() {
   const [outfit, setOutfit] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { weather, fetchWeather } = useWeatherStore();
+  const [useWeather, setUseWeather] = useState(false);
+
+useEffect(() => {
+  fetchWeather();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
 
   const handleGenerate = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const { data } = await api.post("/outfits/generate", { occasion, season, mood });
-      setOutfit(data);
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not generate an outfit");
-      setOutfit(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  setError("");
+  try {
+    const effectiveSeason = useWeather && weather ? weather.seasonGuess : season;
+    const { data } = await api.post("/outfits/generate", { occasion, season: effectiveSeason, mood });
+    setOutfit(data);
+  } catch (err) {
+    setError(err.response?.data?.message || "Could not generate an outfit");
+    setOutfit(null);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-100">
@@ -47,6 +57,18 @@ function OutfitGeneratorPage() {
           <select value={mood} onChange={(e) => setMood(e.target.value)} className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm">
             {MOODS.map((m) => <option key={m} value={m}>{m || "Any mood"}</option>)}
           </select>
+          {weather && (
+  <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-3 mb-4 text-sm flex items-center justify-between">
+    <span>
+      Today: {weather.temperatureC}°C, {weather.condition}
+      {weather.isRaining && <span className="text-blue-400 ml-2">☔ Rain expected — consider a jacket or waterproof layer.</span>}
+    </span>
+    <label className="flex items-center gap-2 text-xs text-neutral-400">
+      <input type="checkbox" checked={useWeather} onChange={(e) => setUseWeather(e.target.checked)} />
+      Use today's weather
+    </label>
+  </div>
+)}
         </div>
 
         <button

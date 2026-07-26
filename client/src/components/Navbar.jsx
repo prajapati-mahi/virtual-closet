@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import { useEffect } from "react";
 import useAuthStore from "../store/authStore";
 import useCartStore from "../store/cartStore";
+import WeatherWidget from "./WeatherWidget";
+
+// inside the nav's right-side flex container, e.g. right before the Shop link:
+
 
 function Navbar() {
   const user = useAuthStore((s) => s.user);
@@ -20,7 +24,9 @@ function Navbar() {
         </Link>
 
         <div className="flex items-center gap-5 text-sm text-neutral-300">
+          <WeatherWidget />
           <Link to="/" className="hover:text-white">Shop</Link>
+
           <Link to="/wishlist" className="hover:text-white">Wishlist</Link>
           <Link to="/cart" className="hover:text-white relative">
             Cart

@@ -9,7 +9,7 @@ import Product from "../models/Product.js";
 dotenv.config();
 
 // ⚠️ UPDATE THESE two paths to wherever you extracted the dataset
-const DATASET_DIR = "C:/Users/mahii/Downloads/fashion-product-images-small";
+const DATASET_DIR = "C:/Users/mahii/Downloads/archive";
 const CSV_PATH = path.join(DATASET_DIR, "styles.csv");
 const IMAGES_DIR = path.join(DATASET_DIR, "images");
 
@@ -61,7 +61,14 @@ async function run() {
 
   await new Promise((resolve, reject) => {
     fs.createReadStream(CSV_PATH)
-      .pipe(parse({ columns: true, skip_bad_lines: true, relax_column_count: true }))
+      .pipe(
+        parse({
+          columns: true,
+          relax_column_count: true,
+          relax_quotes: true,
+          skip_records_with_error: true,
+        })
+      )
       .on("data", (row) => rows.push(row))
       .on("end", resolve)
       .on("error", reject);
