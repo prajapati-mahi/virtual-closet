@@ -1,10 +1,10 @@
 import express from "express";
 import { protect } from "../middleware/auth.js";
 import { getWeather } from "../utils/weatherClient.js";
+import { checkWeatherNotification } from "../utils/notificationTriggers.js";
 
 const router = express.Router();
 
-// GET /api/weather?lat=..&lon=..
 router.get("/", protect, async (req, res) => {
   try {
     const { lat, lon } = req.query;
@@ -13,6 +13,7 @@ router.get("/", protect, async (req, res) => {
     }
 
     const weather = await getWeather(lat, lon);
+    await checkWeatherNotification(req.user._id, weather); // ← added
     res.json(weather);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch weather", error: err.message });

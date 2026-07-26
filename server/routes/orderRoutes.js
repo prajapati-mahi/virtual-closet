@@ -6,6 +6,9 @@ import Notification from "../models/Notification.js";
 import { protect } from "../middleware/auth.js";
 import { adminOnly } from "../middleware/adminOnly.js";
 
+// right after `const order = await Order.create(...)`:
+
+
 const router = express.Router();
 
 // POST /api/orders — creates an order from the current cart, empties the cart,
@@ -29,6 +32,13 @@ router.post("/", protect, async (req, res) => {
     const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
     const order = await Order.create({ owner: req.user._id, items, total });
+
+    await Notification.create({
+  owner: req.user._id,
+  type: "order",
+  message: `Order placed! ${items.length} item(s), total ₹${total}.`,
+  link: `/order-confirmation/${order._id}`,
+});
 
     // Auto-add purchased items to the user's personal closet
     const closetEntries = cart.items.map((i) => ({

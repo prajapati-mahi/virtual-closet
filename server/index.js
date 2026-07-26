@@ -12,6 +12,7 @@ import wishlistRoutes from "./routes/wishlistRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import outfitRoutes from "./routes/outfitRoutes.js";
 import weatherRoutes from "./routes/weatherRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/closet", closetRoutes);
 app.use("/api/outfits", outfitRoutes);
 app.use("/api/weather", weatherRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Health check route — confirms the server is alive
 app.get("/api/health", (req, res) => {
