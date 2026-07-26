@@ -10,12 +10,14 @@ import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import wishlistRoutes from "./routes/wishlistRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import outfitRoutes from "./routes/outfitRoutes.js";
 
 dotenv.config();
 
 const app = express();
 
 // Middleware
+app.use("/api/outfits", outfitRoutes);
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use("/api/auth", authRoutes);

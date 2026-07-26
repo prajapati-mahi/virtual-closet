@@ -34,6 +34,8 @@ function Navbar() {
           <button onClick={logout} className="hover:text-white">Log out</button>
           <Link to="/profile" className="hover:text-white">Profile</Link>
           <Link to="/my-closet" className="hover:text-white">My Closet</Link>
+          <Link to="/outfit-generator" className="hover:text-white">Outfits</Link>
+          <Link to="/stylist" className="hover:text-white">Stylist</Link>
         </div>
       </div>
     </nav>
