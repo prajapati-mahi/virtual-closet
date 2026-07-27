@@ -15,33 +15,39 @@ function Navbar() {
   }, [fetchCart]);
 
   return (
-    <nav className="border-b border-neutral-800 bg-neutral-950 sticky top-0 z-40">
-      <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
-        <Link to="/" className="font-semibold text-lg tracking-tight">
-          Virtual Closet
+    <nav
+      className="sticky top-0 z-40"
+      style={{ backgroundColor: "var(--color-muslin)", borderBottom: "1px dashed var(--color-stitch)" }}
+    >
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <Link to="/" className="font-display text-xl" style={{ color: "var(--color-ink)" }}>
+          VIRTUAL CLOSET
         </Link>
 
-        <div className="flex items-center gap-5 text-sm text-neutral-300">
-          <WeatherWidget />
-          <Link to="/" className="hover:text-white">Shop</Link>
-
-          <Link to="/wishlist" className="hover:text-white">Wishlist</Link>
-          <Link to="/cart" className="hover:text-white relative">
+        <div className="flex items-center gap-5 text-sm" style={{ color: "var(--color-ink)" }}>
+          <Link to="/" className="hover:opacity-60">Shop</Link>
+          <Link to="/my-closet" className="hover:opacity-60">My Closet</Link>
+          <Link to="/outfit-generator" className="hover:opacity-60">Outfits</Link>
+          <Link to="/stylist" className="hover:opacity-60">Stylist</Link>
+          <Link to="/analytics" className="hover:opacity-60">Analytics</Link>
+          <Link to="/wishlist" className="hover:opacity-60">Wishlist</Link>
+          <Link to="/cart" className="hover:opacity-60 relative">
             Cart
             {itemCount() > 0 && (
-              <span className="absolute -top-2 -right-3 bg-neutral-100 text-neutral-950 text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-medium">
+              <span
+                className="absolute -top-2 -right-3 text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-mono"
+                style={{ backgroundColor: "var(--color-madder)", color: "var(--color-card)" }}
+              >
                 {itemCount()}
               </span>
             )}
           </Link>
-          <span className="text-neutral-500">{user?.name}</span>
-          <Link to="/profile" className="hover:text-white">Profile</Link>
-          <Link to="/my-closet" className="hover:text-white">My Closet</Link>
-          <Link to="/outfit-generator" className="hover:text-white">Outfits</Link>
-          <Link to="/stylist" className="hover:text-white">Stylist</Link>
-          <Link to="/analytics" className="hover:text-white">Analytics</Link>
-          <NotificationBell/>
-          <button onClick={logout} className="hover:text-white">Log out</button>
+
+          <WeatherWidget />
+          <NotificationBell />
+          <Link to="/profile" className="hover:opacity-60">Profile</Link>
+          <span className="opacity-50 font-mono text-xs">{user?.name}</span>
+          <button onClick={logout} className="hover:opacity-60">Log out</button>
         </div>
       </div>
     </nav>

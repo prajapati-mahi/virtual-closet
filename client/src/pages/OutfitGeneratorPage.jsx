@@ -3,7 +3,6 @@ import api from "../api/axios";
 import Navbar from "../components/Navbar";
 import useWeatherStore from "../store/weatherStore";
 
-
 const OCCASIONS = ["", "casual", "formal", "party", "work", "gym", "travel"];
 const SEASONS = ["", "spring", "summer", "fall", "winter"];
 const MOODS = ["", "confident", "relaxed", "bold", "minimal", "playful"];
@@ -15,88 +14,88 @@ function OutfitGeneratorPage() {
   const [outfit, setOutfit] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
   const { weather, fetchWeather } = useWeatherStore();
   const [useWeather, setUseWeather] = useState(false);
 
-useEffect(() => {
-  fetchWeather();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, []);
+  useEffect(() => {
+    fetchWeather();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleGenerate = async () => {
-  setLoading(true);
-  setError("");
-  try {
-    const effectiveSeason = useWeather && weather ? weather.seasonGuess : season;
-    const { data } = await api.post("/outfits/generate", { occasion, season: effectiveSeason, mood });
-    setOutfit(data);
-  } catch (err) {
-    setError(err.response?.data?.message || "Could not generate an outfit");
-    setOutfit(null);
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true);
+    setError("");
+    try {
+      const effectiveSeason = useWeather && weather ? weather.seasonGuess : season;
+      const { data } = await api.post("/outfits/generate", { occasion, season: effectiveSeason, mood });
+      setOutfit(data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not generate an outfit");
+      setOutfit(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>
       <Navbar />
       <div className="px-6 py-8 max-w-2xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-1">Outfit Generator</h1>
-        <p className="text-neutral-400 text-sm mb-6">
-          Picks a color-compatible outfit from My Closet.
-        </p>
+        <h1 className="font-display text-3xl mb-1">Outfit Generator</h1>
+        <p className="text-sm opacity-60 mb-6">Picks a color-compatible outfit from My Closet.</p>
 
-        <div className="flex flex-wrap gap-3 mb-6">
-          <select value={occasion} onChange={(e) => setOccasion(e.target.value)} className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm">
+        <div className="flex flex-wrap gap-3 mb-4">
+          <select value={occasion} onChange={(e) => setOccasion(e.target.value)} className="input-field">
             {OCCASIONS.map((o) => <option key={o} value={o}>{o || "Any occasion"}</option>)}
           </select>
-          <select value={season} onChange={(e) => setSeason(e.target.value)} className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm">
+          <select value={season} onChange={(e) => setSeason(e.target.value)} className="input-field">
             {SEASONS.map((s) => <option key={s} value={s}>{s || "Any season"}</option>)}
           </select>
-          <select value={mood} onChange={(e) => setMood(e.target.value)} className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm">
+          <select value={mood} onChange={(e) => setMood(e.target.value)} className="input-field">
             {MOODS.map((m) => <option key={m} value={m}>{m || "Any mood"}</option>)}
           </select>
-          {weather && (
-  <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-3 mb-4 text-sm flex items-center justify-between">
-    <span>
-      Today: {weather.temperatureC}°C, {weather.condition}
-      {weather.isRaining && <span className="text-blue-400 ml-2">☔ Rain expected — consider a jacket or waterproof layer.</span>}
-    </span>
-    <label className="flex items-center gap-2 text-xs text-neutral-400">
-      <input type="checkbox" checked={useWeather} onChange={(e) => setUseWeather(e.target.checked)} />
-      Use today's weather
-    </label>
-  </div>
-)}
         </div>
 
-        <button
-          onClick={handleGenerate}
-          disabled={loading}
-          className="bg-neutral-100 text-neutral-950 rounded-lg px-5 py-2.5 text-sm font-medium disabled:opacity-50"
-        >
+        {weather && (
+          <div className="tag-card p-3 mb-6 text-sm flex items-center justify-between">
+            <span>
+              Today: {weather.temperatureC}°C, {weather.condition}
+              {weather.isRaining && (
+                <span className="ml-2" style={{ color: "var(--color-indigo)" }}>
+                  ☔ Rain expected — consider a jacket or waterproof layer.
+                </span>
+              )}
+            </span>
+            <label className="flex items-center gap-2 text-xs opacity-60">
+              <input type="checkbox" checked={useWeather} onChange={(e) => setUseWeather(e.target.checked)} />
+              Use today's weather
+            </label>
+          </div>
+        )}
+
+        <button onClick={handleGenerate} disabled={loading} className="btn-primary">
           {loading ? "Generating..." : "Generate Outfit"}
         </button>
 
-        {error && <p className="text-amber-400 text-sm mt-4">{error}</p>}
+        {error && <p className="text-sm mt-4" style={{ color: "var(--color-madder)" }}>{error}</p>}
 
         {outfit && (
           <div className="mt-8">
             <div className="flex gap-4 flex-wrap">
               {outfit.items.map((item) => (
-                <div key={item._id} className="w-32 bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden">
-                  <div className="aspect-square bg-neutral-950">
+                <div key={item._id} className="tag-card w-32 overflow-hidden">
+                  <div className="aspect-square" style={{ backgroundColor: "var(--color-muslin)" }}>
                     <img src={item.imageUrl} alt={item.name} className="w-full h-full object-contain" />
                   </div>
-                  <p className="text-xs p-2 truncate">{item.name}</p>
+                  <p className="text-xs p-2 truncate dashed-divider pt-2">{item.name}</p>
                 </div>
               ))}
             </div>
 
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 mt-4">
+            <div className="tag-card p-4 mt-4">
               <p className="text-sm">{outfit.styleNote}</p>
-              <p className="text-xs text-neutral-500 mt-2">Color harmony score: {outfit.harmonyScore}%</p>
+              <p className="text-xs opacity-50 font-mono mt-2">Color harmony score: {outfit.harmonyScore}%</p>
             </div>
           </div>
         )}

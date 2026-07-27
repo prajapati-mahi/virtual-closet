@@ -44,35 +44,27 @@ function MyClosetPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>
       <Navbar />
       <div className="px-6 py-8 max-w-6xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-6">My Closet</h1>
+        <h1 className="font-display text-3xl mb-6">My Closet</h1>
 
         <div className="grid md:grid-cols-4 gap-6">
           <div className="md:col-span-1 flex flex-col gap-4">
             <UploadClosetItemForm onUploaded={() => fetchItems()} />
 
-            <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex flex-col gap-3">
+            <div className="tag-card p-4 flex flex-col gap-3">
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Category</p>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-sm w-full"
-                >
+                <p className="text-xs opacity-50 font-display mb-1">Category</p>
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field w-full">
                   <option value="">All</option>
                   {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
 
               <div>
-                <p className="text-xs text-neutral-500 mb-1">Sort</p>
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  className="bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1.5 text-sm w-full"
-                >
+                <p className="text-xs opacity-50 font-display mb-1">Sort</p>
+                <select value={sort} onChange={(e) => setSort(e.target.value)} className="input-field w-full">
                   <option value="">Newest</option>
                   <option value="recentlyWorn">Recently worn</option>
                   <option value="mostWorn">Most worn</option>
@@ -80,11 +72,7 @@ function MyClosetPage() {
               </div>
 
               <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={favoriteOnly}
-                  onChange={(e) => setFavoriteOnly(e.target.checked)}
-                />
+                <input type="checkbox" checked={favoriteOnly} onChange={(e) => setFavoriteOnly(e.target.checked)} />
                 Favorites only
               </label>
             </div>
@@ -92,34 +80,30 @@ function MyClosetPage() {
 
           <div className="md:col-span-3">
             {loading ? (
-              <p className="text-neutral-500 text-sm">Loading...</p>
+              <p className="font-mono text-sm opacity-60">Loading...</p>
             ) : items.length === 0 ? (
-              <p className="text-neutral-500 text-sm">No items match these filters.</p>
+              <p className="font-mono text-sm opacity-60">No items match these filters.</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {items.map((item) => (
-                  <div key={item._id} className="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden">
-                    <div className="aspect-square bg-neutral-950">
+                  <div key={item._id} className="tag-card overflow-hidden">
+                    <div className="aspect-square" style={{ backgroundColor: "var(--color-muslin)" }}>
                       <img src={item.imageUrl} alt={item.name} className="w-full h-full object-contain" />
                     </div>
-                    <div className="p-2.5">
-                      <div className="flex justify-between items-start">
+                    <div className="p-3 dashed-divider">
+                      <div className="flex justify-between items-start pt-2">
                         <p className="text-sm font-medium truncate">{item.name}</p>
-                        <button onClick={() => toggleFavorite(item._id)} className="text-lg leading-none">
+                        <button onClick={() => toggleFavorite(item._id)} className="text-lg leading-none" style={{ color: "var(--color-madder)" }}>
                           {item.isFavorite ? "♥" : "♡"}
                         </button>
                       </div>
-                      <p className="text-xs text-neutral-500 capitalize">{item.category} · {item.color}</p>
-                      <p className="text-xs text-neutral-600 mt-1">
+                      <p className="text-xs uppercase opacity-50 font-display">{item.category} · {item.color}</p>
+                      <p className="text-xs opacity-40 font-mono mt-1">
                         {item.source === "purchase" ? "Purchased" : "Uploaded"} · worn {item.wornCount}×
                       </p>
                       <div className="flex gap-2 mt-2">
-                        <button onClick={() => markWorn(item._id)} className="text-xs underline text-neutral-400">
-                          Mark worn
-                        </button>
-                        <button onClick={() => handleDelete(item._id)} className="text-xs underline text-neutral-500">
-                          Remove
-                        </button>
+                        <button onClick={() => markWorn(item._id)} className="text-xs underline opacity-60">Mark worn</button>
+                        <button onClick={() => handleDelete(item._id)} className="text-xs underline opacity-40">Remove</button>
                       </div>
                     </div>
                   </div>

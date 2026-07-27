@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
-import ProductCard from "../components/ProductCard";
 import Navbar from "../components/Navbar";
-
-// at the top of the returned JSX, before the rest of the content:
+import ProductCard from "../components/ProductCard";
 
 const CATEGORIES = ["top", "bottom", "outerwear", "footwear", "accessory"];
 const GENDERS = ["men", "women", "unisex"];
@@ -29,53 +27,53 @@ function CatalogPage() {
   }, [category, gender, search]);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 px-6 py-8 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-semibold mb-6">Shop</h1>
-      
-      <div className="flex flex-wrap gap-3 mb-8">
-        <Navbar />
-        <input
-          placeholder="Search..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm outline-none focus:border-neutral-500"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm"
-        >
-          <option value="">All categories</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-        <select
-          value={gender}
-          onChange={(e) => setGender(e.target.value)}
-          className="bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm"
-        >
-          <option value="">All</option>
-          {GENDERS.map((g) => (
-            <option key={g} value={g}>{g}</option>
-          ))}
-        </select>
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh" }}>
+      <Navbar />
+
+      <div className="max-w-6xl mx-auto px-6 pt-16 pb-10">
+        <p className="font-mono text-xs mb-3" style={{ color: "var(--color-madder)" }}>
+          — TRY BEFORE YOU BUY —
+        </p>
+        <h1 className="font-display text-5xl mb-4" style={{ color: "var(--color-ink)" }}>
+          See it on yourself,<br />before it's in your cart.
+        </h1>
+        <p className="text-sm max-w-md opacity-70" style={{ color: "var(--color-ink)" }}>
+          Upload a photo, preview how it fits, and get a size recommendation —
+          all before you buy.
+        </p>
       </div>
 
-      {loading ? (
-        <p className="text-neutral-500 text-sm">Loading...</p>
-      ) : products.length === 0 ? (
-        <p className="text-neutral-500 text-sm">No products found.</p>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
-          {products.map((p) => (
-            <ProductCard key={p._id} product={p} />
-          ))}
+      <div className="max-w-6xl mx-auto px-6 pb-16">
+        <div className="dashed-divider pt-6 mb-6 flex flex-wrap gap-3">
+          <input
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="input-field"
+          />
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field">
+            <option value="">All categories</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select value={gender} onChange={(e) => setGender(e.target.value)} className="input-field">
+            <option value="">All</option>
+            {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
         </div>
-        
-      )}
+
+        {loading ? (
+          <p className="font-mono text-sm opacity-60">Loading...</p>
+        ) : products.length === 0 ? (
+          <p className="font-mono text-sm opacity-60">No products found.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+            {products.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
-    
   );
 }
 

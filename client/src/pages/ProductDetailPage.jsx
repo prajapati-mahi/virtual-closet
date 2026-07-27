@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import useCartStore from "../store/cartStore";
 import Navbar from "../components/Navbar";
+import Garment3DViewer from "../components/Garment3DViewer";
 
 function ProductDetailPage() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ function ProductDetailPage() {
   const [selectedSize, setSelectedSize] = useState(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [show3D, setShow3D] = useState(false);
   const addToCart = useCartStore((s) => s.addToCart);
 
   useEffect(() => {
@@ -32,65 +34,60 @@ function ProductDetailPage() {
     setIsWishlisted(data.isWishlisted);
   };
 
-  const drawOverlay = async () => {
-  const canvas = canvasRef.current;
-  const img = imgRef.current;
-  if (!canvas || !img || !landmarksRef.current || !product) return;
-
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  if (product.category !== "top") {
-    setStatus("Try-on preview currently supports tops only — this is shown as reference");
-    return; // still shows the person's photo, just no overlay for now
-  }
-
-  // ...rest of the placement + drawing logic as above
-};
-
   if (!product) {
     return (
-      <div className="min-h-screen bg-neutral-950 text-neutral-100">
+      <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh" }}>
         <Navbar />
-        <p className="px-6 py-8">Loading...</p>
+        <p className="px-6 py-8 font-mono text-sm opacity-60">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>
       <Navbar />
       <div className="px-6 py-8 max-w-5xl mx-auto grid md:grid-cols-2 gap-10">
-        <div className="aspect-[3/4] bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800">
-          <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+        <div>
+          <div className="tag-card aspect-[3/4] overflow-hidden">
+            <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+          </div>
+
+          <button onClick={() => setShow3D(!show3D)} className="btn-secondary mt-3 text-xs">
+            {show3D ? "Hide 3D preview" : "View in 3D"}
+          </button>
+
+          {show3D && (
+            <div className="mt-3">
+              <Garment3DViewer imageUrl={product.imageUrl} />
+              <p className="text-xs opacity-50 mt-1 font-mono">Drag to rotate · scroll to zoom</p>
+            </div>
+          )}
         </div>
 
         <div>
           <div className="flex items-start justify-between">
-            <h1 className="text-2xl font-semibold">{product.name}</h1>
-            <button onClick={toggleWishlist} className="text-2xl leading-none">
+            <h1 className="font-display text-3xl">{product.name}</h1>
+            <button onClick={toggleWishlist} className="text-2xl leading-none" style={{ color: "var(--color-madder)" }}>
               {isWishlisted ? "♥" : "♡"}
             </button>
           </div>
-          <p className="text-neutral-400 text-sm mt-1 capitalize">{product.category} · {product.color}</p>
-          <p className="text-xl font-semibold mt-4">₹{product.price}</p>
-          <p className="text-neutral-400 text-sm mt-4">{product.description}</p>
+          <p className="text-xs uppercase opacity-50 font-display tracking-wide mt-1">
+            {product.category} · {product.color}
+          </p>
+          <p className="font-mono text-xl mt-4" style={{ color: "var(--color-madder)" }}>
+            ₹{product.price}
+          </p>
+          <p className="text-sm opacity-70 mt-4">{product.description}</p>
 
-          <div className="mt-6">
-            <p className="text-sm text-neutral-400 mb-2">Size</p>
+          <div className="mt-6 dashed-divider pt-4">
+            <p className="text-xs uppercase opacity-50 font-display mb-2">Size</p>
             <div className="flex gap-2">
               {product.sizes.map((s) => (
                 <button
                   key={s}
                   onClick={() => setSelectedSize(s)}
-                  className={`px-3 py-1.5 rounded-lg text-sm border ${
-                    selectedSize === s
-                      ? "bg-neutral-100 text-neutral-950 border-neutral-100"
-                      : "border-neutral-700 text-neutral-300"
-                  }`}
+                  className={selectedSize === s ? "btn-primary" : "btn-secondary"}
+                  style={{ padding: "0.4rem 0.8rem", fontSize: "0.75rem" }}
                 >
                   {s}
                 </button>
@@ -99,17 +96,10 @@ function ProductDetailPage() {
           </div>
 
           <div className="flex gap-3 mt-8">
-            <button
-              onClick={handleAddToCart}
-              disabled={adding}
-              className="bg-neutral-100 text-neutral-950 rounded-lg px-5 py-2.5 text-sm font-medium disabled:opacity-50"
-            >
+            <button onClick={handleAddToCart} disabled={adding} className="btn-primary">
               {adding ? "Adding..." : "Add to Cart"}
             </button>
-            <button
-              onClick={() => navigate("/try-on", { state: { product } })}
-              className="border border-neutral-700 rounded-lg px-5 py-2.5 text-sm font-medium"
-            >
+            <button onClick={() => navigate("/try-on", { state: { product } })} className="btn-secondary">
               Try It On
             </button>
           </div>

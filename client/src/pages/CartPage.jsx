@@ -26,48 +26,45 @@ function CartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>
       <Navbar />
       <div className="px-6 py-8 max-w-3xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-6">Your Cart</h1>
+        <h1 className="font-display text-3xl mb-6">Your Cart</h1>
 
         {items.length === 0 ? (
-          <p className="text-neutral-500 text-sm">Your cart is empty.</p>
+          <p className="font-mono text-sm opacity-60">Your cart is empty.</p>
         ) : (
           <>
             <div className="flex flex-col gap-4">
               {items.map((item) => (
-                <div
-                  key={`${item.product._id}-${item.size}`}
-                  className="flex gap-4 bg-neutral-900 border border-neutral-800 rounded-xl p-3"
-                >
-                  <img
-                    src={item.product.imageUrl}
-                    alt={item.product.name}
-                    className="w-20 h-24 object-cover rounded-lg"
-                  />
+                <div key={`${item.product._id}-${item.size}`} className="tag-card p-3 flex gap-4">
+                  <img src={item.product.imageUrl} alt={item.product.name} className="w-20 h-24 object-cover rounded" />
                   <div className="flex-1">
-                    <p className="font-medium text-sm">{item.product.name}</p>
-                    <p className="text-neutral-500 text-xs">Size: {item.size}</p>
-                    <p className="text-sm mt-1">₹{item.product.price}</p>
+                    <p className="text-sm font-medium">{item.product.name}</p>
+                    <p className="text-xs opacity-50 font-mono">Size: {item.size}</p>
+                    <p className="text-sm font-mono mt-1" style={{ color: "var(--color-madder)" }}>
+                      ₹{item.product.price}
+                    </p>
 
                     <div className="flex items-center gap-2 mt-2">
                       <button
                         onClick={() => updateQuantity(item.product._id, item.size, item.quantity - 1)}
-                        className="w-6 h-6 border border-neutral-700 rounded text-sm"
+                        className="btn-secondary"
+                        style={{ width: "1.6rem", height: "1.6rem", padding: 0, fontSize: "0.8rem" }}
                       >
                         −
                       </button>
-                      <span className="text-sm w-4 text-center">{item.quantity}</span>
+                      <span className="text-sm font-mono w-4 text-center">{item.quantity}</span>
                       <button
                         onClick={() => updateQuantity(item.product._id, item.size, item.quantity + 1)}
-                        className="w-6 h-6 border border-neutral-700 rounded text-sm"
+                        className="btn-secondary"
+                        style={{ width: "1.6rem", height: "1.6rem", padding: 0, fontSize: "0.8rem" }}
                       >
                         +
                       </button>
                       <button
                         onClick={() => removeItem(item.product._id, item.size)}
-                        className="text-xs text-neutral-500 underline ml-3"
+                        className="text-xs underline opacity-50 ml-3"
                       >
                         Remove
                       </button>
@@ -77,13 +74,11 @@ function CartPage() {
               ))}
             </div>
 
-            <div className="flex items-center justify-between mt-6 border-t border-neutral-800 pt-4">
-              <p className="text-lg font-semibold">Subtotal: ₹{subtotal}</p>
-              <button
-                onClick={handleCheckout}
-                disabled={checkingOut}
-                className="bg-neutral-100 text-neutral-950 rounded-lg px-6 py-2.5 text-sm font-medium disabled:opacity-50"
-              >
+            <div className="flex items-center justify-between mt-6 dashed-divider pt-4">
+              <p className="font-display text-xl">
+                Subtotal: <span className="font-mono">₹{subtotal}</span>
+              </p>
+              <button onClick={handleCheckout} disabled={checkingOut} className="btn-primary">
                 {checkingOut ? "Placing order..." : "Checkout"}
               </button>
             </div>

@@ -32,25 +32,26 @@ function StylistChatPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col">
+    <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }} className="flex flex-col">
       <Navbar />
       <div className="flex-1 max-w-xl w-full mx-auto flex flex-col px-6 py-6">
-        <h1 className="text-xl font-semibold mb-4">AI Stylist</h1>
+        <h1 className="font-display text-2xl mb-4">AI Stylist</h1>
 
         <div className="flex-1 flex flex-col gap-3 overflow-y-auto mb-4" style={{ maxHeight: "60vh" }}>
           {messages.map((m, i) => (
             <div
               key={i}
-              className={`max-w-[80%] px-4 py-2.5 rounded-xl text-sm ${
+              className="max-w-[80%] px-4 py-2.5 rounded text-sm"
+              style={
                 m.role === "user"
-                  ? "bg-neutral-100 text-neutral-950 self-end"
-                  : "bg-neutral-900 border border-neutral-800 self-start"
-              }`}
+                  ? { backgroundColor: "var(--color-indigo)", color: "var(--color-card)", alignSelf: "flex-end" }
+                  : { backgroundColor: "var(--color-card)", border: "1px solid var(--color-stitch)", alignSelf: "flex-start" }
+              }
             >
               {m.text}
             </div>
           ))}
-          {loading && <div className="text-neutral-500 text-sm self-start">Thinking...</div>}
+          {loading && <div className="text-sm opacity-50 self-start font-mono">Thinking...</div>}
           <div ref={bottomRef} />
         </div>
 
@@ -60,13 +61,9 @@ function StylistChatPage() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Ask your stylist..."
-            className="flex-1 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="input-field flex-1"
           />
-          <button
-            onClick={handleSend}
-            disabled={loading}
-            className="bg-neutral-100 text-neutral-950 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
-          >
+          <button onClick={handleSend} disabled={loading} className="btn-primary">
             Send
           </button>
         </div>
