@@ -23,10 +23,7 @@ function Loader() {
 
 function Garment3DViewer({ imageUrl }) {
   return (
-    <div
-      className="w-full h-80 rounded-lg overflow-hidden"
-      style={{ backgroundColor: "var(--color-card)", border: "1px solid var(--color-stitch)" }}
-    >
+    <div className="w-full h-80 rounded-lg overflow-hidden" style={{ backgroundColor: "var(--color-card)", border: "1px solid var(--color-stitch)" }}>
       <Canvas shadows camera={{ position: [0, 0, 4.5], fov: 45 }}>
         <ambientLight intensity={0.6} />
         <directionalLight position={[3, 4, 5]} intensity={1.2} castShadow />

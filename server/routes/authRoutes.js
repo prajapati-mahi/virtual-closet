@@ -4,6 +4,7 @@ import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 import { generateToken } from "../utils/generateToken.js";
 import { protect } from "../middleware/auth.js";
+import { adminOnly } from "../middleware/adminOnly.js";
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -70,7 +71,7 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// POST /api/auth/google — { credential } is the ID token from the Google button
+// POST /api/auth/google
 router.post("/google", async (req, res) => {
   try {
     const { credential } = req.body;
@@ -109,12 +110,19 @@ router.post("/google", async (req, res) => {
   }
 });
 
-// GET /api/auth/me — protected, returns the logged-in user
+// GET /api/auth/admin/users — admin only. Must come BEFORE any dynamic
+// "/:id"-style route in this file to avoid Express matching "admin" as an id.
+router.get("/admin/users", protect, adminOnly, async (req, res) => {
+  const users = await User.find({}).select("-password").sort({ createdAt: -1 });
+  res.json(users);
+});
+
+// GET /api/auth/me
 router.get("/me", protect, async (req, res) => {
   res.json(req.user);
 });
 
-// PATCH /api/auth/profile — update height and/or preferences
+// PATCH /api/auth/profile
 router.patch("/profile", protect, async (req, res) => {
   try {
     const { heightCm, preferences } = req.body;

@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema(
     googleId: { type: String, unique: true, sparse: true }, // sparse: allows many nulls without unique-index conflicts
     avatarUrl: { type: String, default: "" },
     heightCm: { type: Number, default: null },
+    role: { type: String, enum: ["customer", "admin"], default: "customer" },
     preferences: {
       preferredCategories: [
         { type: String, enum: ["top", "bottom", "outerwear", "footwear", "accessory"] },

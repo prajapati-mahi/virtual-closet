@@ -6,7 +6,6 @@ import Notification from "../models/Notification.js";
 import { protect } from "../middleware/auth.js";
 import { adminOnly } from "../middleware/adminOnly.js";
 
-// right after `const order = await Order.create(...)`:
 
 
 const router = express.Router();

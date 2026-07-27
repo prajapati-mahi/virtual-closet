@@ -53,8 +53,15 @@ function ProductDetailPage() {
           </div>
 
           <button onClick={() => setShow3D(!show3D)} className="btn-secondary mt-3 text-xs">
-            {show3D ? "Hide 3D preview" : "View in 3D"}
-          </button>
+  {show3D ? "Hide 3D preview" : "View in 3D"}
+</button>
+
+{show3D && (
+  <div className="mt-3">
+    <Garment3DViewer imageUrl={product.imageUrl} />
+    <p className="text-xs opacity-50 mt-1 font-mono">Drag to rotate · scroll to zoom</p>
+  </div>
+)}
 
           {show3D && (
             <div className="mt-3">
