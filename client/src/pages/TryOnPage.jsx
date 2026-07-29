@@ -6,6 +6,9 @@ import { estimateSize } from "../lib/sizeEstimator";
 import Navbar from "../components/Navbar";
 import useAuthStore from "../store/authStore";
 import HeightPrompt from "../components/HeightPrompt";
+import { computeBodyProportions } from "../lib/bodyProportions";
+import BodyMannequin3D from "../components/BodyMannequin3D";
+
 
 function TryOnPage() {
   const location = useLocation();
@@ -22,6 +25,8 @@ function TryOnPage() {
   const imgRef = useRef(null);
   const canvasRef = useRef(null);
   const landmarksRef = useRef(null);
+  const [proportions, setProportions] = useState(null);
+  const [show3DFit, setShow3DFit] = useState(false);
 
   // No product in state means someone navigated here directly (e.g. refreshed
   // the page) — send them back to the catalog rather than showing a broken page.
@@ -40,25 +45,29 @@ function TryOnPage() {
   };
 
   const handlePhotoLoad = async () => {
-    setStatus("Detecting body...");
-    const landmarker = await getPoseLandmarker();
-    const result = landmarker.detect(imgRef.current);
+  setStatus("Detecting body...");
+  const landmarker = await getPoseLandmarker();
+  const result = landmarker.detect(imgRef.current);
 
-    if (!result.landmarks?.length) {
-      setStatus("No person detected — try a clearer, front-facing full-body photo");
-      return;
-    }
+  if (!result.landmarks?.length) {
+    setStatus("No person detected — try a clearer, front-facing full-body photo");
+    return;
+  }
 
-    landmarksRef.current = result.landmarks[0];
-    setStatus("Body detected");
-    await drawOverlay();
+  landmarksRef.current = result.landmarks[0];
+  setStatus("Body detected");
+  await drawOverlay();
 
-    if (heightCm && product?.category === "top") {
-      const canvas = canvasRef.current;
-      const estimate = estimateSize(result.landmarks[0], canvas.width, canvas.height, heightCm);
-      setSizeResult(estimate);
-    }
-  };
+  if (result.worldLandmarks?.length) {
+    setProportions(computeBodyProportions(result.worldLandmarks[0]));
+  }
+
+  if (heightCm && product?.category === "top") {
+    const canvas = canvasRef.current;
+    const estimate = estimateSize(result.landmarks[0], canvas.width, canvas.height, heightCm);
+    setSizeResult(estimate);
+  }
+};
 
   const drawOverlay = async () => {
     const canvas = canvasRef.current;
@@ -113,6 +122,23 @@ function TryOnPage() {
           </div>
         )}
         {sizeResult?.error && <p className="text-amber-400 text-sm">{sizeResult.error}</p>}
+
+        {proportions && (
+  <div className="w-full max-w-md">
+    <button onClick={() => setShow3DFit(!show3DFit)} className="btn-secondary text-xs mb-2">
+      {show3DFit ? "Hide 3D Fit Preview" : "View 3D Fit Preview"}
+    </button>
+
+    {show3DFit && (
+      <>
+        <BodyMannequin3D proportions={proportions} garmentImageUrl={product.imageUrl} category={product.category} />
+        <p className="text-xs opacity-50 font-mono mt-2 text-center">
+          Proportional 3D preview scaled to your detected measurements — not a photo of you.
+        </p>
+      </>
+    )}
+  </div>
+)}
 
         <p className="text-xs text-neutral-600 text-center max-w-sm">
           This is a 2D preview positioned using your body landmarks — not a physics-based garment fit.

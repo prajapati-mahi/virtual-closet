@@ -46,6 +46,8 @@ function Navbar() {
           <WeatherWidget />
           <NotificationBell />
           <Link to="/profile" className="hover:opacity-60">Profile</Link>
+          <Link to="/find-people" className="hover:opacity-60">Find People</Link>
+          <Link to={`/social/${user?._id}`} className="opacity-50 font-mono text-xs hover:opacity-80">{user?.name}</Link>
           <span className="opacity-50 font-mono text-xs">{user?.name}</span>
           <button onClick={logout} className="hover:opacity-60">Log out</button>
         </div>

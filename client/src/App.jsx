@@ -13,6 +13,9 @@ import OutfitGeneratorPage from "./pages/OutfitGeneratorPage";
 import StylistChatPage from "./pages/StylistChatPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import PublicProfilePage from "./pages/PublicProfilePage";
+import FollowListPage from "./pages/FollowListPage";
+import FindPeoplePage from "./pages/FindPeoplePage";
 
 
 function App() {
@@ -57,6 +60,10 @@ function App() {
         <Route path="/stylist" element={<ProtectedRoute><StylistChatPage /></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
+        <Route path="/social/:userId" element={<ProtectedRoute><PublicProfilePage /></ProtectedRoute>} />
+        <Route path="/social/:userId/followers" element={<ProtectedRoute><FollowListPage /></ProtectedRoute>} />
+        <Route path="/social/:userId/following" element={<ProtectedRoute><FollowListPage /></ProtectedRoute>} />
+        <Route path="/find-people" element={<ProtectedRoute><FindPeoplePage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );
