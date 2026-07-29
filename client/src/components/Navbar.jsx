@@ -31,6 +31,7 @@ function Navbar() {
           <Link to="/stylist" className="hover:opacity-60">Stylist</Link>
           <Link to="/analytics" className="hover:opacity-60">Analytics</Link>
           <Link to="/wishlist" className="hover:opacity-60">Wishlist</Link>
+          <Link to="/challenges" className="hover:opacity-60">Challenges</Link>
           <Link to="/cart" className="hover:opacity-60 relative">
             Cart
             {itemCount() > 0 && (

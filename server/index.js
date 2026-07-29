@@ -15,6 +15,8 @@ import weatherRoutes from "./routes/weatherRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import socialRoutes from "./routes/socialRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
+import challengeRoutes from "./routes/challengeRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 
 dotenv.config();
 
@@ -36,6 +38,8 @@ app.use("/api/weather", weatherRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/social", socialRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/challenges", challengeRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // Health check route — confirms the server is alive
 app.get("/api/health", (req, res) => {

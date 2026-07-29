@@ -10,6 +10,7 @@ function AdminDashboardPage() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
+  const [challenges, setChallenges] = useState([]);
 
   const [form, setForm] = useState({
     name: "", description: "", price: "", category: "top", gender: "unisex", color: "", sizes: ["M", "L"], stock: 20,
@@ -17,14 +18,18 @@ function AdminDashboardPage() {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
 
+  const [challengeForm, setChallengeForm] = useState({ title: "", description: "", theme: "", endsAt: "" });
+
   const loadProducts = () => api.get("/products", { params: { limit: 100 } }).then(({ data }) => setProducts(data.products));
   const loadOrders = () => api.get("/orders/admin/all").then(({ data }) => setOrders(data));
   const loadUsers = () => api.get("/auth/admin/users").then(({ data }) => setUsers(data));
+  const loadChallenges = () => api.get("/challenges").then(({ data }) => setChallenges(data));
 
   useEffect(() => {
     if (tab === "products") loadProducts();
     if (tab === "orders") loadOrders();
     if (tab === "users") loadUsers();
+    if (tab === "challenges") loadChallenges();
   }, [tab]);
 
   const toggleSize = (s) => {
@@ -61,6 +66,13 @@ function AdminDashboardPage() {
     loadProducts();
   };
 
+  const handleCreateChallenge = async (e) => {
+    e.preventDefault();
+    await api.post("/challenges", challengeForm);
+    setChallengeForm({ title: "", description: "", theme: "", endsAt: "" });
+    loadChallenges();
+  };
+
   return (
     <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh" }}>
       <Navbar />
@@ -68,7 +80,7 @@ function AdminDashboardPage() {
         <h1 className="font-display text-3xl mb-6">Admin Dashboard</h1>
 
         <div className="flex gap-2 mb-6 dashed-divider pt-4">
-          {["products", "orders", "users"].map((t) => (
+          {["products", "orders", "users", "challenges"].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -147,6 +159,28 @@ function AdminDashboardPage() {
                 <span className="text-xs uppercase opacity-50 font-display">{u.role}</span>
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === "challenges" && (
+          <div className="grid md:grid-cols-3 gap-6">
+            <form onSubmit={handleCreateChallenge} className="tag-card p-4 flex flex-col gap-2 md:col-span-1">
+              <p className="font-display text-sm mb-1">New Challenge</p>
+              <input placeholder="Title" value={challengeForm.title} onChange={(e) => setChallengeForm({ ...challengeForm, title: e.target.value })} className="input-field" />
+              <input placeholder="Theme (e.g. Monsoon)" value={challengeForm.theme} onChange={(e) => setChallengeForm({ ...challengeForm, theme: e.target.value })} className="input-field" />
+              <textarea placeholder="Description" value={challengeForm.description} onChange={(e) => setChallengeForm({ ...challengeForm, description: e.target.value })} className="input-field" />
+              <input type="date" value={challengeForm.endsAt} onChange={(e) => setChallengeForm({ ...challengeForm, endsAt: e.target.value })} className="input-field" />
+              <button type="submit" className="btn-primary mt-1">Create</button>
+            </form>
+
+            <div className="md:col-span-2 flex flex-col gap-2">
+              {challenges.map((c) => (
+                <div key={c._id} className="tag-card p-3">
+                  <p className="text-sm font-medium">{c.title}</p>
+                  <p className="text-xs opacity-50 font-mono">{c.entryCount} entries</p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

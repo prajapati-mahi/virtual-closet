@@ -17,6 +17,8 @@ import PublicProfilePage from "./pages/PublicProfilePage";
 import FollowListPage from "./pages/FollowListPage";
 import FindPeoplePage from "./pages/FindPeoplePage";
 import FeedPage from "./pages/FeedPage";
+import ChallengesPage from "./pages/ChallengesPage";
+import ChallengeDetailPage from "./pages/ChallengeDetailPage";
 
 function App() {
   return (
@@ -65,6 +67,9 @@ function App() {
         <Route path="/social/:userId/following" element={<ProtectedRoute><FollowListPage /></ProtectedRoute>} />
         <Route path="/find-people" element={<ProtectedRoute><FindPeoplePage /></ProtectedRoute>} />
         <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
+        <Route path="/challenges" element={<ProtectedRoute><ChallengesPage /></ProtectedRoute>} />
+        <Route path="/challenges/:id" element={<ProtectedRoute><ChallengeDetailPage /></ProtectedRoute>} />
+
       </Routes>
     </BrowserRouter>
   );

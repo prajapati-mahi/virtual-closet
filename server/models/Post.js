@@ -16,6 +16,7 @@ const postSchema = new mongoose.Schema(
     caption: { type: String, default: "", maxlength: 280 },
     styleNote: { type: String, default: "" }, // carried over from the outfit generator, if shared from there
     likes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    challenge: { type: mongoose.Schema.Types.ObjectId, ref: "Challenge", default: null },
   },
   { timestamps: true }
 );

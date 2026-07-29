@@ -14,16 +14,44 @@ function CartPage() {
   }, [fetchCart]);
 
   const handleCheckout = async () => {
-    setCheckingOut(true);
-    try {
-      const { data } = await api.post("/orders");
-      navigate(`/order-confirmation/${data._id}`);
-    } catch (err) {
-      alert(err.response?.data?.message || "Checkout failed");
-    } finally {
-      setCheckingOut(false);
-    }
-  };
+  setCheckingOut(true);
+  try {
+    const { data } = await api.post("/payments/create-order");
+
+    const options = {
+      key: data.keyId,
+      amount: data.amount,
+      currency: data.currency,
+      name: "Virtual Closet",
+      description: "Order Payment",
+      order_id: data.razorpayOrderId,
+      handler: async (response) => {
+        try {
+          const verifyRes = await api.post("/payments/verify", {
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+          navigate(`/order-confirmation/${verifyRes.data._id}`);
+        } catch (err) {
+          alert("Payment verification failed. Please contact support if money was deducted.");
+        } finally {
+          setCheckingOut(false);
+        }
+      },
+      modal: {
+        ondismiss: () => setCheckingOut(false), // handles the user closing the modal without paying
+      },
+      theme: { color: "#2B3A67" }, // matches your design system's indigo
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (err) {
+    alert(err.response?.data?.message || "Could not start payment");
+    setCheckingOut(false);
+  }
+};
 
   return (
     <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>

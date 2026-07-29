@@ -86,6 +86,29 @@ router.post("/:id/like", protect, async (req, res) => {
   res.json({ isLiked: !alreadyLiked, likeCount: post.likes.length });
 });
 
+router.post("/", protect, async (req, res) => {
+  try {
+    const { items, caption, styleNote, challengeId } = req.body;
+
+    if (!items || items.length === 0) {
+      return res.status(400).json({ message: "A post needs at least one item" });
+    }
+
+    const post = await Post.create({
+      owner: req.user._id,
+      items,
+      caption: caption || "",
+      styleNote: styleNote || "",
+      challenge: challengeId || null,
+    });
+
+    await post.populate("owner", "name avatarUrl");
+    res.status(201).json(post);
+  } catch (err) {
+    res.status(500).json({ message: "Failed to create post", error: err.message });
+  }
+});
+
 // DELETE /api/posts/:id — only the owner can delete
 router.delete("/:id", protect, async (req, res) => {
   const post = await Post.findOne({ _id: req.params.id, owner: req.user._id });
