@@ -17,6 +17,9 @@ function OutfitGeneratorPage() {
 
   const { weather, fetchWeather } = useWeatherStore();
   const [useWeather, setUseWeather] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [sharing, setSharing] = useState(false);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     fetchWeather();
@@ -37,6 +40,23 @@ function OutfitGeneratorPage() {
       setLoading(false);
     }
   };
+
+  const handleShare = async () => {
+  setSharing(true);
+  try {
+    await api.post("/posts", {
+      items: outfit.items.map((i) => ({ name: i.name, imageUrl: i.imageUrl, category: i.category })),
+      caption,
+      styleNote: outfit.styleNote,
+    });
+    setShared(true);
+    setCaption("");
+  } catch (err) {
+    alert("Failed to share outfit");
+  } finally {
+    setSharing(false);
+  }
+};
 
   return (
     <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh", color: "var(--color-ink)" }}>
@@ -86,6 +106,19 @@ function OutfitGeneratorPage() {
               {outfit.items.map((item) => (
                 <div key={item._id} className="tag-card w-32 overflow-hidden">
                   <div className="aspect-square" style={{ backgroundColor: "var(--color-muslin)" }}>
+                    <div className="tag-card p-4 mt-4">
+  <p className="text-xs uppercase opacity-50 font-display mb-2">Share this outfit</p>
+  <input
+    value={caption}
+    onChange={(e) => setCaption(e.target.value)}
+    placeholder="Add a caption (optional)"
+    className="input-field w-full mb-2"
+    maxLength={280}
+  />
+  <button onClick={handleShare} disabled={sharing || shared} className="btn-primary text-xs">
+    {shared ? "Shared ✓" : sharing ? "Sharing..." : "Share to Feed"}
+  </button>
+</div>
                     <img src={item.imageUrl} alt={item.name} className="w-full h-full object-contain" />
                   </div>
                   <p className="text-xs p-2 truncate dashed-divider pt-2">{item.name}</p>

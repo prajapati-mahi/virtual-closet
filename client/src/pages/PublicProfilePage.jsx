@@ -28,6 +28,13 @@ function PublicProfilePage() {
     setBusy(false);
   };
 
+  const [posts, setPosts] = useState([]);
+
+// inside the same useEffect that loads the profile, or a new one:
+useEffect(() => {
+  api.get(`/posts/user/${userId}`).then(({ data }) => setPosts(data));
+}, [userId]);
+
   if (!profile) {
     return (
       <div style={{ backgroundColor: "var(--color-muslin)", minHeight: "100vh" }}>
@@ -78,6 +85,26 @@ function PublicProfilePage() {
               {profile.isFollowing ? "Following" : "Follow"}
             </button>
           )}
+
+          <div className="mt-6">
+  <h2 className="text-xs uppercase opacity-50 font-display mb-3">Posts</h2>
+  {posts.length === 0 ? (
+    <p className="text-xs opacity-40 font-mono">No posts yet.</p>
+  ) : (
+    <div className="flex flex-col gap-3">
+      {posts.map((post) => (
+        <div key={post._id} className="tag-card p-3">
+          <div className="flex gap-2 overflow-x-auto">
+            {post.items.map((item, i) => (
+              <img key={i} src={item.imageUrl} alt={item.name} className="w-16 h-20 object-contain shrink-0" style={{ backgroundColor: "var(--color-muslin)" }} />
+            ))}
+          </div>
+          {post.caption && <p className="text-xs mt-2">{post.caption}</p>}
+        </div>
+      ))}
+    </div>
+  )}
+</div>
         </div>
       </div>
     </div>

@@ -16,7 +16,7 @@ import AdminDashboardPage from "./pages/AdminDashboardPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import FollowListPage from "./pages/FollowListPage";
 import FindPeoplePage from "./pages/FindPeoplePage";
-
+import FeedPage from "./pages/FeedPage";
 
 function App() {
   return (
@@ -64,6 +64,7 @@ function App() {
         <Route path="/social/:userId/followers" element={<ProtectedRoute><FollowListPage /></ProtectedRoute>} />
         <Route path="/social/:userId/following" element={<ProtectedRoute><FollowListPage /></ProtectedRoute>} />
         <Route path="/find-people" element={<ProtectedRoute><FindPeoplePage /></ProtectedRoute>} />
+        <Route path="/feed" element={<ProtectedRoute><FeedPage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );
