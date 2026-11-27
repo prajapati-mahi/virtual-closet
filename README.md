@@ -77,31 +77,31 @@ graph TD
 
 ## Visual Gallery & Working Screenshots
 
-### 1. Smart Closet — Intelligent Upload & Attribute Tagging
+### 1. Modern Fashion Landing Page
+The luxury editorial homepage introducing the digital wardrobe platform, core feature highlights, and interactive entry points.
+
+![AURA Landing Page](screenshots/01-landing-page.png)
+
+---
+
+### 2. Smart Closet — Intelligent Upload & Attribute Tagging
 Upload clothing photos with automated background extraction, category classification, fabric detection, and price tracking for Cost-Per-Wear analytics.
 
-![Smart Closet Upload](screenshots/01-smart-closet-upload.png)
+![Smart Closet Upload](screenshots/02-smart-closet-upload.png)
 
 ---
 
-### 2. Virtual Try-On Studio — Interactive Alignment & Transform Controls
-Real-time controls allowing users to adjust scale, torso stretch, position offsets, rotation angles, and blend opacity.
+### 3. Fashion Marketplace — 44,000+ Curated Catalog
+E-commerce shopping catalog with multi-attribute category pills, gender filters, sort criteria, real-time search, and product detail navigation.
 
-![Try-On Studio Controls](screenshots/02-try-on-studio-controls.png)
-
----
-
-### 3. Virtual Try-On Prototype — Pose Landmark Fitting
-Early-stage prototype demonstrating MediaPipe landmark keypoint mapping on sample studio models.
-
-![Virtual Try-On Prototype](screenshots/03-virtual-tryon-model.png)
+![Fashion Marketplace Catalog](screenshots/03-marketplace-catalog.png)
 
 ---
 
-### 4. Real-World Photo Try-On Limitation
-Demonstrating the limitations of 2D affine warping on personal photos where natural cloth drape and volumetric depth are absent.
+### 4. Authentication Suite & 1-Click Demo Stylist Access
+Full authentication system featuring JWT email/password sign-in, Google OAuth 2.0, OTP passwordless verification, and instant 1-click demo access for recruiters and reviewers.
 
-![Real-world Photo Limitation](screenshots/04-virtual-tryon-real-photo-limitation.png)
+![Authentication & Styling Profile](screenshots/04-authentication-profile.png)
 
 ---
 
