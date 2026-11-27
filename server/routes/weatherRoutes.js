@@ -1,19 +1,17 @@
 import express from "express";
-import { protect } from "../middleware/auth.js";
-import { getWeather } from "../utils/weatherClient.js";
-import { checkWeatherNotification } from "../utils/notificationTriggers.js";
+import { getLiveWeather } from "../utils/weatherClient.js";
 
 const router = express.Router();
 
-router.get("/", protect, async (req, res) => {
+// GET /api/weather?city=London&lat=...&lon=...
+router.get("/", async (req, res) => {
   try {
-    const { lat, lon } = req.query;
-    if (!lat || !lon) {
-      return res.status(400).json({ message: "lat and lon query params are required" });
-    }
-
-    const weather = await getWeather(lat, lon);
-    await checkWeatherNotification(req.user._id, weather); // ← added
+    const { city, lat, lon } = req.query;
+    const weather = await getLiveWeather(
+      city || "New York",
+      lat ? Number(lat) : null,
+      lon ? Number(lon) : null
+    );
     res.json(weather);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch weather", error: err.message });
